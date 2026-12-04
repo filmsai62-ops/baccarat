@@ -17,107 +17,7 @@ const go = id => {
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/* ---------- Supabase: บันทึกข้อมูลอุปกรณ์เมื่อยินยอม ---------- */
-
-const SUPABASE_URL = 'https://rkixtzorffgpkucnpxvd.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_eSE3t7Z9abKkxuRcz3NczA_f-Bu8pZ-';
-const CONSENT_KEY = 'bacc_device_consent';
-
-function detectDeviceType(uaData) {
-  const ua = navigator.userAgent || '';
-
-  if (uaData && typeof uaData.mobile === 'boolean') {
-    if (uaData.mobile) return 'mobile';
-  }
-
-  if (/iPad|Tablet|PlayBook|Silk/i.test(ua)) return 'tablet';
-  if (/Android/i.test(ua) && !/Mobile/i.test(ua)) return 'tablet';
-  if (/Mobi|Android|iPhone|iPod/i.test(ua)) return 'mobile';
-
-  return 'desktop';
-}
-
-function detectOS(uaData) {
-  const ua = navigator.userAgent || '';
-  const platform = uaData?.platform || navigator.platform || '';
-
-  if (/Windows/i.test(platform) || /Windows/i.test(ua)) return 'Windows';
-  if (/Android/i.test(ua)) return 'Android';
-  if (/iPhone|iPad|iPod/i.test(ua)) return 'iOS';
-  if (/Mac/i.test(platform) || /Mac OS/i.test(ua)) return 'macOS';
-  if (/CrOS/i.test(ua)) return 'ChromeOS';
-  if (/Linux/i.test(platform) || /Linux/i.test(ua)) return 'Linux';
-
-  return 'unknown';
-}
-
-function detectBrowser() {
-  const ua = navigator.userAgent || '';
-
-  if (/Edg\//i.test(ua)) return 'Edge';
-  if (/OPR\//i.test(ua)) return 'Opera';
-  if (/SamsungBrowser/i.test(ua)) return 'Samsung Internet';
-  if (/Firefox\//i.test(ua)) return 'Firefox';
-  if (/Chrome\//i.test(ua)) return 'Chrome';
-  if (/Safari\//i.test(ua)) return 'Safari';
-
-  return 'unknown';
-}
-
-async function getDeviceInfo() {
-  const uaData = navigator.userAgentData || null;
-
-  let model = 'unknown';
-
-  // ใช้เฉพาะข้อมูลที่เบราว์เซอร์เปิดเผยให้
-  // ไม่สร้าง fingerprint และไม่ใช้ข้อมูลระบุตัวบุคคล
-  if (uaData && typeof uaData.getHighEntropyValues === 'function') {
-    try {
-      const details = await uaData.getHighEntropyValues(['model']);
-      if (details.model) model = details.model;
-    } catch (e) {
-      // เบราว์เซอร์ไม่อนุญาตให้เข้าถึงรุ่นอุปกรณ์
-    }
-  }
-
-  return {
-    device_type: detectDeviceType(uaData),
-    operating_system: detectOS(uaData),
-    browser: detectBrowser(),
-    device_model: model
-  };
-}
-
-async function saveVisitor() {
-  try {
-    const device = await getDeviceInfo();
-
-    const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/visitors`,
-      {
-        method: 'POST',
-        headers: {
-          'apikey': SUPABASE_KEY,
-          'Authorization': `Bearer ${SUPABASE_KEY}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=minimal'
-        },
-        body: JSON.stringify(device)
-      }
-    );
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('บันทึกข้อมูลผู้เข้าชมไม่สำเร็จ:', errorText);
-    } else {
-      console.log('บันทึกข้อมูลอุปกรณ์สำเร็จ');
-    }
-  } catch (error) {
-    console.error('Supabase connection error:', error);
-  }
-}
-
-/* ---------- จัดการการยินยอม ---------- */
+/* ---------- เข้าสู่ระบบ ---------- */
 
 function finishLogin(n) {
   if (!n) return;
@@ -136,39 +36,11 @@ function finishLogin(n) {
   go('lobby');
 }
 
-
 function requestLogin() {
   const n = $('#name').value.trim();
   if (!n) return;
-
-  const consent = localStorage.getItem(CONSENT_KEY);
-
-  // เคยยินยอมแล้ว ไม่ต้องถามอีก
-  if (consent === 'yes') {
-    finishLogin(n);
-    saveVisitor();
-    return;
-  }
-
-  // ยังไม่เคยยินยอม หรือเคยปฏิเสธ ให้ถามใหม่
-  $('#consentDialog').hidden = false;
-
-  $('#consentAccept').onclick = () => {
-    localStorage.setItem(CONSENT_KEY, 'yes');
-    $('#consentDialog').hidden = true;
-
-    finishLogin(n);
-    saveVisitor();
-  };
-
-  $('#consentDecline').onclick = () => {
-    // ไม่บันทึกสถานะปฏิเสธ เพื่อให้ถามใหม่ในการเข้าสู่ระบบครั้งถัดไป
-    $('#consentDialog').hidden = true;
-
-    finishLogin(n);
-  };
+  finishLogin(n);
 }
-
 
 /* ---------- เสียง (Web Audio) ---------- */
 let ac;
