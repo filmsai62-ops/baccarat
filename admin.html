@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Baccarat Admin</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 30px 16px;
+      background: #0d0f14;
+      color: #e8e6df;
+      font-family: Arial, sans-serif;
+    }
+    .container { max-width: 1000px; margin: auto; }
+    h1 { color: #d4a84b; }
+    .panel {
+      background: #171b24;
+      border: 1px solid #303642;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    input, button {
+      padding: 12px;
+      border-radius: 7px;
+      border: 1px solid #444;
+      margin: 5px 0;
+    }
+    input { background: #0d0f14; color: white; width: 100%; }
+    button {
+      background: #d4a84b;
+      color: #111;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+    .stats { font-size: 30px; color: #d4a84b; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #303642;
+      text-align: left;
+      font-size: 13px;
+    }
+    th { color: #d4a84b; }
+    #message { color: #ffb4a9; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Baccarat Admin</h1>
+
+  <section class="panel" id="loginPanel">
+    <h2>เข้าสู่ระบบผู้ดูแล</h2>
+    <input id="email" type="email" placeholder="อีเมล Supabase">
+    <input id="password" type="password" placeholder="รหัสผ่าน">
+    <button id="loginBtn">เข้าสู่ระบบ</button>
+    <p id="message"></p>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="panel">
+      <h2>จำนวนครั้งที่เข้าชม</h2>
+      <div class="stats" id="total">0</div>
+      <button id="refreshBtn">รีเฟรชข้อมูล</button>
+      <button id="logoutBtn">ออกจากระบบ</button>
+    </div>
+
+    <div class="panel">
+      <h2>ประวัติผู้เข้าชม</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>อุปกรณ์</th>
+              <th>ระบบปฏิบัติการ</th>
+              <th>เบราว์เซอร์</th>
+              <th>รุ่นอุปกรณ์</th>
+              <th>เวลาเข้าชม</th>
+            </tr>
+          </thead>
+          <tbody id="visitorRows"></tbody>
+        </table>
+      </div>
+      <p id="dataMessage"></p>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+  import { createClient } from
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  const SUPABASE_URL = 'https://rkixtzorffgpkucnpxvd.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_eSE3t7Z9abKkxuRcz3NczA_f-Bu8pZ-';
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const $ = id => document.getElementById(id);
+
+  async function loadVisitors() {
+    $('dataMessage').textContent = 'กำลังโหลด...';
+
+    const { data, error } = await supabase
+      .from('visitors')
+      .select('device_type, operating_system, browser, device_model, visited_at')
+      .order('visited_at', { ascending: false });
+
+    if (error) {
+      $('dataMessage').textContent = 'โหลดข้อมูลไม่สำเร็จ: ' + error.message;
+      return;
+    }
+
+    $('total').textContent = data.length;
+
+    $('visitorRows').innerHTML = data.map(v => `
+      <tr>
+        <td>${escapeHTML(v.device_type)}</td>
+        <td>${escapeHTML(v.operating_system)}</td>
+        <td>${escapeHTML(v.browser)}</td>
+        <td>${escapeHTML(v.device_model)}</td>
+        <td>${escapeHTML(v.visited_at)}</td>
+      </tr>
+    `).join('');
+
+    $('dataMessage').textContent = data.length
+      ? ''
+      : 'ยังไม่มีข้อมูลผู้เข้าชม';
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? '-').replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]);
+  }
+
+  $('loginBtn').addEventListener('click', async () => {
+    $('message').textContent = 'กำลังเข้าสู่ระบบ...';
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email: $('email').value.trim(),
+      password: $('password').value
+    });
+
+    if (error) {
+      $('message').textContent = error.message;
+      return;
+    }
+
+    await checkSession();
+  });
+
+  async function checkSession() {
+    const { data } = await supabase.auth.getSession();
+
+    if (!data.session) {
+      $('loginPanel').classList.remove('hidden');
+      $('dashboard').classList.add('hidden');
+      return;
+    }
+
+    $('loginPanel').classList.add('hidden');
+    $('dashboard').classList.remove('hidden');
+    await loadVisitors();
+  }
+
+  $('refreshBtn').addEventListener('click', loadVisitors);
+
+  $('logoutBtn').addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    await checkSession();
+  });
+
+  await checkSession();
+</script>
+</body>
+</html>

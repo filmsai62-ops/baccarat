@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baccarat Demo</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+#consentDialog[hidden] {
+  display: none !important;
+}
+#consentDialog {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0,0,0,.78);
+}
+#consentDialog .consent-box {
+  width: 100%;
+  max-width: 380px;
+  padding: 24px;
+  border: 1px solid #d4a84b;
+  border-radius: 14px;
+  background: #171b24;
+  color: #e8e6df;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(0,0,0,.5);
+}
+#consentDialog h2 {
+  margin-top: 0;
+  color: #d4a84b;
+}
+#consentDialog p {
+  color: #c3c5cc;
+  line-height: 1.7;
+  font-size: 14px;
+}
+#consentDialog .consent-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+#consentDialog button {
+  flex: 1;
+  padding: 11px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+#consentAccept {
+  background: #d4a84b;
+  color: #171b24;
+  border: 0;
+  font-weight: bold;
+}
+#consentDecline {
+  background: transparent;
+  color: #e8e6df;
+  border: 1px solid #777;
+}
+</style>
+</head>
+<body>
+
+<!-- ขั้นที่ 1: หน้า Login -->
+<section id="login" class="view on">
+  <div class="box">
+    <h1>♠ BACCARAT <small>DEMO</small></h1>
+    <p>โหมดทดลอง ใช้ชิปจำลอง ไม่ใช้เงินจริง</p>
+    <input id="name" maxlength="16" placeholder="Username">
+    <button id="goLogin" class="gold">เข้าสู่ระบบ</button>
+  </div>
+</section>
+
+<!-- ขั้นที่ 2: Lobby -->
+<section id="lobby" class="view">
+  <header>
+    <b id="who"></b>
+    <span>ชิป: <b id="bal1"></b></span>
+    <button id="out">ออก</button>
+  </header>
+  <div class="box">
+    <h2>เลือกชิปเริ่มต้น</h2>
+    <div id="buyin" class="row"></div>
+    <button id="enter" class="gold">เข้าโต๊ะบาคาร่า</button>
+    <p id="st1" class="muted"></p>
+  </div>
+</section>
+
+<!-- ขั้นที่ 3: โต๊ะเดิมพัน -->
+<section id="table" class="view">
+  <header>
+    <button id="back">← Lobby</button>
+    <span>ชิป: <b id="bal2"></b></span>
+    <span>เดิมพัน: <b id="tot"></b></span>
+  </header>
+
+  <div class="hands">
+    <div>
+      <h3>ผู้เล่น <b id="pt"></b></h3>
+      <div id="ph" class="cards"></div>
+    </div>
+    <div>
+      <h3>เจ้ามือ <b id="bt"></b></h3>
+      <div id="bh" class="cards"></div>
+    </div>
+  </div>
+
+  <div id="msg" class="msg">วางเดิมพันแล้วกดยืนยัน</div>
+
+  <div class="zones">
+    <div class="z" data-z="pp">
+      <b>คู่ผู้เล่น</b><small>1:11</small><i></i>
+    </div>
+    <div class="z" data-z="bp">
+      <b>คู่เจ้ามือ</b><small>1:11</small><i></i>
+    </div>
+    <div class="z big" data-z="P">
+      <b>ผู้เล่น</b><small>1:1</small><i></i>
+    </div>
+    <div class="z big" data-z="T">
+      <b>เสมอ</b><small>1:8</small><i></i>
+    </div>
+    <div class="z big" data-z="B">
+      <b>เจ้ามือ</b><small>1:0.95</small><i></i>
+    </div>
+  </div>
+
+  <div class="rack">
+    <div id="chips"></div>
+    <label class="muted">
+      <input type="checkbox" id="manual">เปิดไพ่เอง
+    </label>
+    <button id="ok" class="gold">ยืนยัน</button>
+    <button id="again">ซ้ำ</button>
+    <button id="clr">ล้าง</button>
+  </div>
+
+  <div class="stats">
+    <span id="stat"></span>
+    <div id="road"></div>
+  </div>
+</section>
+
+<div id="big" class="ov">
+  <h2 id="bigT"></h2>
+  <div id="bigCards"></div>
+  <button id="openAll">เปิดทั้งหมด</button>
+</div>
+
+<!-- หน้าต่างแจ้งการเก็บข้อมูลอุปกรณ์ -->
+<div id="consentDialog" hidden>
+  <div class="consent-box">
+    <h2>แจ้งการเก็บข้อมูล</h2>
+    <p>
+      เพื่อทดสอบการทำงานของเว็บไซต์
+      เราขออนุญาตบันทึกข้อมูลทางเทคนิคของอุปกรณ์
+      เช่น ประเภทอุปกรณ์ ระบบปฏิบัติการ
+      และเบราว์เซอร์ ลงในระบบ Supabase
+    </p>
+    <p>
+      เราจะไม่บันทึก IP address หรือรหัสระบุตัวอุปกรณ์
+      และข้อมูลรุ่นอุปกรณ์อาจไม่สามารถตรวจพบได้ในบางเบราว์เซอร์
+    </p>
+    <div class="consent-actions">
+      <button id="consentDecline" type="button">ไม่ยินยอม</button>
+      <button id="consentAccept" type="button">ยินยอม</button>
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

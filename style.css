@@ -1,0 +1,106 @@
+:root{--bg:#0d0f14;--p:#171b24;--gold:#d4a84b;--ink:#e8e6df;--mut:#8a8f9c;--P:#2f6fd6;--B:#d63a3a;--T:#2aa86b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,#1c2230,var(--bg) 60%);color:var(--ink);font-family:"Sarabun","Noto Sans Thai",sans-serif;min-height:100vh}
+.view{display:none;padding:12px;max-width:900px;margin:auto}.view.on{display:block}
+header{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:8px 0}
+.box{background:var(--p);border:1px solid #2a3040;border-radius:14px;padding:26px;margin:8vh auto;max-width:460px;text-align:center}
+h1{color:var(--gold);letter-spacing:3px;margin:0 0 6px}h1 small{font-size:.5em;color:var(--mut)}
+.muted{color:var(--mut)}
+input{width:100%;padding:12px;margin:14px 0;background:#0f121a;border:1px solid #333b4d;border-radius:8px;color:var(--ink);font-size:1rem}
+button{font:inherit;color:var(--ink);background:#262d3d;border:1px solid #3a4358;border-radius:8px;padding:10px 16px;cursor:pointer}
+button:hover{border-color:var(--gold)}button:disabled{opacity:.4}
+.gold{background:linear-gradient(#e6bf65,#b88a2c);color:#1a1405;border:0;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}
+.chip{width:58px;height:58px;border-radius:50%;border:4px dashed #fff8;display:grid;place-items:center;font-weight:700;font-size:.85rem;color:#fff;cursor:pointer;box-shadow:0 3px 0 #0006,inset 0 0 0 3px #0003;background:#c33;padding:0}
+.chip.sel{outline:3px solid var(--gold);outline-offset:3px}
+.c10{background:#777}.c50{background:#d98c1f}.c100{background:#2a9d5c}.c500{background:#2f6fd6}.c1000{background:#7a3fc4}
+.c2000{background:#c93a3a}.c10000{background:#222}.c50000{background:#b9962f;color:#111}.c100000{background:#0f8c8c}
+.hands{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+.cards{display:flex;gap:6px;justify-content:center;min-height:86px}
+
+/* ไพ่บนโต๊ะ */
+.card{
+  position:relative;
+  width:58px;
+  height:84px;
+  background:#f6f3ea;
+  color:#111;
+  border-radius:7px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  animation:d .35s;
+  overflow:hidden;
+}
+.card.red{color:#c22}
+
+/* ตัวเลขและดอกเล็กมุมบน-ล่าง */
+.card-corner{
+  position:absolute;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  line-height:.9;
+  font-family:Arial,sans-serif;
+  z-index:1;
+}
+.card-corner b{font-size:15px;font-weight:800}
+.card-corner i{font-style:normal;font-size:12px;margin-top:2px}
+.card-corner.top{top:5px;left:5px}
+.card-corner.bottom{right:5px;bottom:5px;transform:rotate(180deg)}
+
+/* ดอกไพ่ตรงกลาง */
+.card-center{
+  font-family:Arial,sans-serif;
+  font-size:34px;
+  line-height:1;
+  transform:translateY(3px);
+}
+
+@keyframes d{from{transform:translateY(-30px) rotate(-8deg);opacity:0}}
+.msg{text-align:center;margin:10px;min-height:28px;color:var(--gold);font-size:1.1rem}
+.zones{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.z{grid-column:span 3;background:#161a23;border:1px solid #2a3040;border-radius:10px;padding:10px;text-align:center;cursor:pointer;position:relative}
+.z.big{grid-column:span 2;padding:26px 6px}
+.z[data-z=P]{border-color:var(--P)}.z[data-z=B]{border-color:var(--B)}.z[data-z=T]{border-color:var(--T)}
+.z.win{box-shadow:0 0 18px var(--gold);background:#2a2412}
+.z b{display:block;font-size:1.2rem}.z small{color:var(--mut)}
+.z i{display:block;font-style:normal;color:var(--gold);font-weight:700;min-height:1.4em}
+.rack{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:14px 0}
+#chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.stats{background:var(--p);border-radius:10px;padding:10px;font-size:.9rem}
+#road{display:grid;grid-template-rows:repeat(6,22px);grid-auto-flow:column;grid-auto-columns:22px;gap:3px;overflow-x:auto;margin-top:8px}
+.dot{width:20px;height:20px;border-radius:50%;font-size:.65rem;display:grid;place-items:center;color:#fff}
+.dot.P{background:var(--P)}.dot.B{background:var(--B)}.dot.T{background:var(--T)}
+input[type=checkbox]{width:auto;margin:0 6px 0 0}
+
+/* ไพ่คว่ำ */
+.card.back{color:transparent;border:3px solid #f6f3ea;background:repeating-linear-gradient(45deg,#7a1f2b 0 6px,#5c1520 6px 12px)}
+.card.back>*{visibility:hidden}
+
+/* หน้าจอเปิดไพ่ใบใหญ่ */
+.ov{position:fixed;inset:0;background:#06080cf2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:50}
+.ov.on{display:flex}.ov h2{color:var(--gold);margin:0}
+#bigCards{display:flex;gap:18px}
+.ov .card{width:150px;height:216px;border-radius:12px;animation:none}
+.ov .card-corner{gap:3px}
+.ov .card-corner b{font-size:30px}
+.ov .card-corner i{font-size:24px}
+.ov .card-corner.top{top:12px;left:12px}
+.ov .card-corner.bottom{right:12px;bottom:12px}
+.ov .card-center{font-size:90px}
+
+@media(max-width:600px){
+  .chip{width:48px;height:48px;font-size:.7rem}
+  .ov .card{width:100px;height:144px}
+  .ov .card-corner b{font-size:22px}
+  .ov .card-corner i{font-size:17px}
+  .ov .card-corner.top{top:8px;left:8px}
+  .ov .card-corner.bottom{right:8px;bottom:8px}
+  .ov .card-center{font-size:62px}
+  #bigCards{gap:10px}
+}
+
+.card.peel{background:transparent;color:transparent;box-shadow:inset 0 0 0 2px #ffffff18}
+.ov .card{user-select:none;-webkit-user-select:none}
